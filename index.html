@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangZz Sensix Pro - Database Sensitivitas 200%</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+        
+        :root {
+            --neon-red: #ff003c;
+            --neon-blue: #00f2ff;
+            --bg-black: #08080a;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-black);
+            color: #ffffff;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 0, 60, 0.15) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+
+        .glass-card {
+            background: rgba(20, 20, 25, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-glow:focus {
+            box-shadow: 0 0 15px rgba(255, 0, 60, 0.4);
+            border-color: var(--neon-red);
+        }
+
+        .progress-bar {
+            transition: width 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        #toast {
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .brand-pill {
+            transition: all 0.3s ease;
+        }
+        .brand-pill.active {
+            background: var(--neon-red);
+            box-shadow: 0 0 15px var(--neon-red);
+            color: white;
+        }
+        
+        /* Custom scrollbar for brand list */
+        .brand-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+        .brand-scroll::-webkit-scrollbar-thumb {
+            background: var(--neon-red);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Hero -->
+    <header class="py-10 border-b border-white/5 bg-black/40 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+        </div>
+        <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
+            <h1 class="text-5xl md:text-7xl font-black font-cyber tracking-tighter mb-2 italic">
+                LANGZZ <span class="text-red-600 italic">SENSIX PRO</span>❗
+            </h1>
+            <p class="text-red-500 font-bold tracking-[0.3em] text-sm uppercase mb-8">Ultimate 200% Sensitivity Database</p>
+            
+            <!-- SEARCH BAR -->
+            <div class="max-w-2xl mx-auto relative group">
+                <i class="fa-solid fa-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-red-500 transition-colors"></i>
+                <input type="text" id="device-search" placeholder="Cari Model HP (Contoh: Oppo A52, ROG Phone, Infinix...)" 
+                    class="w-full bg-gray-900/80 border border-white/10 rounded-2xl py-5 pl-14 pr-6 text-xl font-bold search-glow outline-none transition-all placeholder:text-gray-600">
+                
+                <div id="search-results" class="absolute top-full left-0 w-full mt-2 glass-card rounded-xl overflow-hidden hidden z-50 max-h-80 overflow-y-auto">
+                    <!-- Results appear here -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Category Filter -->
+        <div class="flex overflow-x-auto gap-3 mb-8 pb-4 brand-scroll" id="brand-filters">
+            <!-- Filter pills injected by JS -->
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left: Stats Panel -->
+            <div class="lg:col-span-8">
+                <div class="glass-card rounded-3xl p-8 relative overflow-hidden">
+                    <div class="flex justify-between items-end mb-10 border-b border-white/10 pb-6">
+                        <div>
+                            <h2 id="display-model" class="text-3xl md:text-4xl font-black font-cyber text-white uppercase italic">OPPO A52</h2>
+                            <p id="display-brand" class="text-red-500 font-bold tracking-widest text-sm uppercase">OPPO SERIES</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-xs text-gray-500 uppercase font-bold">Base Scale</span>
+                            <span class="text-3xl font-bold font-cyber text-white">200%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8" id="sensi-bars-container">
+                        <!-- Sensi bars injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Info Panel -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- DPI & Button Size -->
+                <div class="glass-card rounded-3xl p-8 border-t-4 border-red-600">
+                    <div class="flex flex-col gap-6 text-center">
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-2">Rekomendasi DPI</p>
+                            <div id="display-dpi" class="text-5xl font-black font-cyber text-white tracking-tighter">411</div>
+                        </div>
+                        <div class="h-px bg-white/5 w-1/2 mx-auto"></div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-2">Ukuran Tombol Tembak</p>
+                            <div id="display-button" class="text-4xl font-black font-cyber text-red-500 tracking-tighter">48%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pro Tips -->
+                <div class="glass-card rounded-3xl p-6 bg-gradient-to-br from-red-600/10 to-transparent">
+                    <h4 class="font-black font-cyber text-red-600 text-sm mb-3 flex items-center gap-2 italic">
+                        <i class="fa-solid fa-fire-flame-curved"></i> PRO TRICK
+                    </h4>
+                    <p id="display-tips" class="text-gray-300 italic leading-relaxed text-sm">
+                        "Tarik tombol tembak lurus ke atas dengan cepat. Gunakan bedak jika layar terasa kesat untuk memudahkan headshot."
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-1 gap-3">
+                    <button onclick="copySetting()" class="bg-white text-black font-black py-4 rounded-2xl flex items-center justify-center gap-3 hover:scale-105 transition-transform active:scale-95">
+                        <i class="fa-solid fa-copy"></i> SALIN DATA
+                    </button>
+                    <button onclick="shareWA()" class="bg-[#25D366] text-white font-black py-4 rounded-2xl flex items-center justify-center gap-3 hover:scale-105 transition-transform shadow-[0_0_20px_rgba(37,211,102,0.3)] active:scale-95">
+                        <i class="fa-brands fa-whatsapp text-xl"></i> BAGIKAN KE TEMAN
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 glass-card px-10 py-5 rounded-full border-green-500 text-green-400 font-black z-50 flex items-center gap-4 shadow-2xl">
+        <i class="fa-solid fa-check-circle text-2xl"></i>
+        <span class="font-cyber tracking-widest text-sm uppercase">Berhasil Disalin!</span>
+    </div>
+
+    <script>
+        // Database Device Lengkap
+        const deviceDatabase = [
+            // OPPO
+            { model: "Oppo A52", brand: "Oppo", dpi: "411", btn: "48%", tips: "Layar Oppo A52 cukup responsif. Tarik tombol tembak dari bagian tengah sedikit ke bawah lalu hentak ke atas.", stats: [196, 190, 185, 180, 115, 100] },
+            { model: "Oppo A54", brand: "Oppo", dpi: "410", btn: "45%", tips: "Gunakan tarikan lurus. Sangat efektif untuk UMP dan MP40.", stats: [195, 188, 180, 175, 110, 100] },
+            { model: "Oppo Reno 8", brand: "Oppo", dpi: "450", btn: "48%", tips: "Layar sangat licin, kurangi sedikit hentakan saat drag.", stats: [190, 185, 175, 170, 95, 90] },
+            { model: "Oppo A16", brand: "Oppo", dpi: "390", btn: "55%", tips: "Tarik tombol tembak lebih tinggi karena layar agak berat.", stats: [200, 195, 190, 185, 120, 110] },
+            
+            // SAMSUNG
+            { model: "Samsung A51", brand: "Samsung", dpi: "480", btn: "50%", tips: "Gunakan bedak. Tarik tombol tembak perlahan namun panjang.", stats: [200, 198, 190, 185, 120, 110] },
+            { model: "Samsung A12", brand: "Samsung", dpi: "411", btn: "58%", tips: "Butuh tarikan ekstra kuat. Gunakan DPI agar licin.", stats: [200, 200, 198, 195, 140, 120] },
+            { model: "Samsung S22 Ultra", brand: "Samsung", dpi: "500", btn: "42%", tips: "Jangan terlalu kencang menarik layar, aim bisa tremor.", stats: [180, 170, 165, 160, 85, 80] },
+            
+            // XIAOMI
+            { model: "Xiaomi Redmi Note 10", brand: "Xiaomi", dpi: "460", btn: "45%", tips: "Gunakan teknik tarikan J untuk senjata Shotgun.", stats: [198, 192, 185, 180, 115, 105] },
+            { model: "Xiaomi Poco X3 Pro", brand: "Xiaomi", dpi: "490", btn: "44%", tips: "Refresh rate 120hz membantu headshot. Drag pelan saja.", stats: [190, 182, 178, 170, 100, 95] },
+            { model: "Xiaomi Redmi 9", brand: "Xiaomi", dpi: "420", btn: "55%", tips: "Pastikan posisi tombol tembak tidak terlalu besar.", stats: [200, 195, 190, 185, 130, 110] },
+            
+            // VIVO
+            { model: "Vivo Y21", brand: "Vivo", dpi: "390", btn: "52%", tips: "Fokus pada Red Dot, pastikan nempel di leher musuh.", stats: [200, 195, 188, 182, 110, 115] },
+            { model: "Vivo V25", brand: "Vivo", dpi: "450", btn: "46%", tips: "Layar AMOLED Vivo sangat akurat, tarik tipis-tipis saja.", stats: [192, 188, 180, 175, 100, 90] },
+            
+            // REALME
+            { model: "Realme 8 Pro", brand: "Realme", dpi: "420", btn: "47%", tips: "Sangat stabil untuk Scar dan AK. Tarik lurus ke atas.", stats: [195, 190, 185, 180, 105, 100] },
+            { model: "Realme C35", brand: "Realme", dpi: "411", btn: "50%", tips: "Cocok untuk SG Kayu. Tarik tombol tembak sedikit melengkung.", stats: [200, 192, 188, 185, 120, 110] },
+            
+            // INFINIX
+            { model: "Infinix Hot 11", brand: "Infinix", dpi: "400", btn: "60%", tips: "Posisikan tombol tembak di bawah. Tarikan harus sangat tinggi.", stats: [200, 200, 195, 190, 130, 120] },
+            { model: "Infinix Note 12", brand: "Infinix", dpi: "411", btn: "54%", tips: "Layar Infinix agak luas, butuh swipe jempol lebih jauh.", stats: [200, 198, 192, 188, 125, 115] },
+            
+            // IPHONE
+            { model: "iPhone 13", brand: "Apple", dpi: "Default", btn: "38%", tips: "Jangan pakai bedak. Tarikan halus sangat efektif.", stats: [185, 175, 170, 165, 80, 75] },
+            { model: "iPhone 11", brand: "Apple", dpi: "Default", btn: "42%", tips: "Aim assist iPhone sangat kuat, manfaatkan untuk drag tipis.", stats: [190, 180, 175, 170, 90, 85] },
+            
+            // OTHER BRANDS
+            { model: "Asus ROG Phone 6", brand: "ROG", dpi: "500", btn: "40%", tips: "Gunakan tombol air trigger untuk kenyamanan tambahan.", stats: [175, 165, 160, 155, 75, 70] },
+            { model: "Tecno Pova 4", brand: "Tecno", dpi: "420", btn: "52%", tips: "Mirip dengan Infinix. Tarik lurus sekuat mungkin.", stats: [200, 200, 198, 192, 130, 110] },
+            { model: "Huawei P40", brand: "Huawei", dpi: "440", btn: "48%", tips: "Fokus pada kestabilan aim jarak menengah.", stats: [192, 185, 180, 175, 100, 90] }
+        ];
+
+        const brands = ["All", "Oppo", "Samsung", "Xiaomi", "Vivo", "Realme", "Infinix", "Apple", "ROG", "Tecno", "Huawei"];
+        let currentData = deviceDatabase[0];
+
+        const searchInput = document.getElementById('device-search');
+        const resultsBox = document.getElementById('search-results');
+        const barsContainer = document.getElementById('sensi-bars-container');
+        const filterContainer = document.getElementById('brand-filters');
+
+        function init() {
+            // Render Filters
+            brands.forEach(brand => {
+                const btn = document.createElement('button');
+                btn.className = `brand-pill shrink-0 px-6 py-2 rounded-full font-bold uppercase text-xs border border-white/10 ${brand === "All" ? "active" : "bg-white/5 text-gray-400"}`;
+                btn.innerText = brand;
+                btn.onclick = () => filterByBrand(brand, btn);
+                filterContainer.appendChild(btn);
+            });
+
+            // Search Logic
+            searchInput.oninput = (e) => {
+                const val = e.target.value.toLowerCase();
+                if (val.length < 1) {
+                    resultsBox.classList.add('hidden');
+                    return;
+                }
+                const filtered = deviceDatabase.filter(d => 
+                    d.model.toLowerCase().includes(val) || d.brand.toLowerCase().includes(val)
+                );
+                renderResults(filtered);
+            };
+
+            renderSensi();
+        }
+
+        function renderResults(list) {
+            resultsBox.innerHTML = '';
+            if (list.length === 0) {
+                resultsBox.innerHTML = '<div class="p-4 text-gray-500 font-bold italic">Device tidak ditemukan...</div>';
+            } else {
+                list.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = "p-4 hover:bg-red-600 cursor-pointer border-b border-white/5 transition-colors font-bold flex justify-between items-center group";
+                    div.innerHTML = `<span>${item.model}</span> <span class="opacity-50 text-[10px] bg-white/10 px-2 py-1 rounded uppercase">${item.brand}</span>`;
+                    div.onclick = () => {
+                        currentData = item;
+                        renderSensi();
+                        resultsBox.classList.add('hidden');
+                        searchInput.value = '';
+                    };
+                    resultsBox.appendChild(div);
+                });
+            }
+            resultsBox.classList.remove('hidden');
+        }
+
+        function filterByBrand(brand, el) {
+            document.querySelectorAll('.brand-pill').forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('bg-white/5', 'text-gray-400');
+            });
+            el.classList.add('active');
+            el.classList.remove('bg-white/5', 'text-gray-400');
+            
+            const list = brand === "All" ? deviceDatabase : deviceDatabase.filter(d => d.brand === brand);
+            if (list.length > 0) {
+                currentData = list[0];
+                renderSensi();
+            }
+        }
+
+        function renderSensi() {
+            document.getElementById('display-model').innerText = currentData.model;
+            document.getElementById('display-brand').innerText = `${currentData.brand} SERIES`;
+            document.getElementById('display-dpi').innerText = currentData.dpi;
+            document.getElementById('display-button').innerText = currentData.btn;
+            document.getElementById('display-tips').innerText = `"${currentData.tips}"`;
+
+            barsContainer.innerHTML = '';
+            const labels = ["Lihat Sekeliling", "Red Dot Sight", "2x Scope", "4x Scope", "Sniper Scope", "Lihat Sekitar"];
+            
+            currentData.stats.forEach((val, idx) => {
+                const pct = (val / 200) * 100;
+                const html = `
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">${labels[idx]}</span>
+                            <span class="text-lg font-black font-cyber text-white">${val}%</span>
+                        </div>
+                        <div class="h-2.5 bg-black rounded-full overflow-hidden border border-white/5 shadow-inner">
+                            <div class="progress-bar h-full bg-gradient-to-r from-red-700 to-red-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                `;
+                barsContainer.insertAdjacentHTML('beforeend', html);
+                setTimeout(() => {
+                    const bars = barsContainer.querySelectorAll('.progress-bar');
+                    if(bars[idx]) bars[idx].style.width = `${pct}%`;
+                }, 100 + (idx * 100));
+            });
+        }
+
+        function generateText() {
+            let t = `❗ LANGZZ SENSIX PRO ❗\n`;
+            t += `Device: ${currentData.model} (${currentData.brand})\n`;
+            t += `Patch: 200% Max Update\n`;
+            t += `---------------------------\n`;
+            const labels = ["Sekeliling", "Red Dot", "2x Scope", "4x Scope", "Sniper", "Samping"];
+            currentData.stats.forEach((v, i) => t += `${labels[i]}: ${v}%\n`);
+            t += `---------------------------\n`;
+            t += `🎯 DPI: ${currentData.dpi}\n`;
+            t += `🔘 Tombol: ${currentData.btn}\n`;
+            t += `💡 Tips: ${currentData.tips}\n\n`;
+            t += `By LangZz Sensix Pro!`;
+            return t;
+        }
+
+        function copySetting() {
+            const el = document.createElement('textarea');
+            el.value = generateText();
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            const t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function shareWA() {
+            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(generateText())}`;
+            window.open(url, '_blank');
+        }
+
+        document.onclick = (e) => {
+            if (!searchInput.contains(e.target) && !resultsBox.contains(e.target)) {
+                resultsBox.classList.add('hidden');
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
